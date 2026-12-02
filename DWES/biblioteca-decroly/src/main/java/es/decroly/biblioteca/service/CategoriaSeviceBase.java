@@ -22,7 +22,7 @@ public abstract class CategoriaSeviceBase implements CategoriaService {
 
         long maxId = 0;
         for (Categoria categoria : this.categorias) {
-            if (categoria.getId() > maxId) {
+            if (categoria.getId() != null && categoria.getId() > maxId) {
                 maxId = categoria.getId();
             }
         }
@@ -38,7 +38,7 @@ public abstract class CategoriaSeviceBase implements CategoriaService {
     @Override
     public Categoria buscarCategoriaPorId(Long id){
         return categorias.stream()
-                .filter(c -> c.getId().equals(id))
+                .filter(c -> Objects.equals(c.getId(), id))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Categoría no encontrada: " + id));
     }
@@ -46,9 +46,9 @@ public abstract class CategoriaSeviceBase implements CategoriaService {
     @Override
     public Categoria crearCategoria(Categoria categoria) {
         validar(categoria, null);
-        Long id = categoria.getId();
+        Long id = secuencia.incrementAndGet();
         Categoria nueva = new Categoria(id, categoria.getNombre(), categoria.getDescripcion());
-        categorias.add(categoria);
+        categorias.add(nueva);
         return nueva;
     }
 

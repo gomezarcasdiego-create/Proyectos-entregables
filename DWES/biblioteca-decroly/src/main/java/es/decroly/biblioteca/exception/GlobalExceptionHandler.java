@@ -20,7 +20,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail babRequest(BadRequestException ex){
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, ex.getMessage());
-        problema.setTitle("Recurso no encontrado");
+        problema.setTitle("Solicitud incorrecta");
         return problema;
     }
 
@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail conflict(ConflictException ex){
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, ex.getMessage());
-        problema.setTitle("Recurso no encontrado");
+        problema.setTitle("Conflicto");
         return problema;
 
     }

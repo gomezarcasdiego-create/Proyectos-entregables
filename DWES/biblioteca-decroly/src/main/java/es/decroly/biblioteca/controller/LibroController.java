@@ -56,7 +56,7 @@ public class LibroController {
         if (libro == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(libro);
+        return ResponseEntity.ok(libroService.buscarPorId(id));
     }
 
     // POST /api/libros
@@ -87,7 +87,7 @@ public class LibroController {
         if (modificado == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(modificado);
+        return ResponseEntity.ok(libroService.modificar(id, dto));
     }
 
     // DELETE /api/libros/{id}
