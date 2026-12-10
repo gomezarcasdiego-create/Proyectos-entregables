@@ -1,23 +1,30 @@
 package es.decroly.biblioteca.model;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@Entity
+@Table(name = "categorias")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Categoría de libros de la biblioteca")
 public class Categoria {
-    @Schema(description = "Identificador de la categoría", example = "1")
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Schema(description = "Nombre obligatorio, máximo 50 caracteres y único sin distinguir mayúsculas", example = "Novela", requiredMode = Schema.RequiredMode.REQUIRED, maxLength = 50)
+    @Column(nullable = false, length = 50, unique = true)
     private String nombre;
 
-    @Schema(description = "Descripción de la categoría", example = "Libros de ficción y novelas")
     private String descripcion;
 }
