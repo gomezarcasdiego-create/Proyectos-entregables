@@ -6,8 +6,10 @@ import es.decroly.biblioteca.exception.ConflictException;
 import es.decroly.biblioteca.exception.NotFoundException;
 import es.decroly.biblioteca.model.Categoria;
 import es.decroly.biblioteca.repository.CategoriaRepository;
+import es.decroly.biblioteca.repository.LibroRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 
 import java.util.List;
 
@@ -16,7 +18,8 @@ import java.util.List;
 public class CategoriaServiceImpl implements CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
-
+    private final CategoriaRepository categoriaRepository;
+    private final LibroRepository libroRepository;
     @Override
     public List<CategoriaRespuestaDto> listar() {
         return categoriaRepository.findAll().stream()
