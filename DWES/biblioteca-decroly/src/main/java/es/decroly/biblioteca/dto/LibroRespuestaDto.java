@@ -1,5 +1,6 @@
 package es.decroly.biblioteca.dto;
 
+import es.decroly.biblioteca.model.Libro;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Libro registrado en la biblioteca")
