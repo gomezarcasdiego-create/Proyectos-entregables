@@ -1,0 +1,44 @@
+{
+  "name": "offdesk-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ng": "ng",
+    "start:web": "ng serve --host 0.0.0.0 --port 4200",
+    "start:api": "tsx server.ts",
+    "dev": "concurrently -n web,api -c blue,magenta \"npm:start:web\" \"npm:start:api\"",
+    "build": "ng build",
+    "start": "NODE_ENV=production tsx server.ts",
+    "lint": "tsc --noEmit -p tsconfig.app.json"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "bootstrap": "5.3.9",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "firebase": "^13.4.0",
+    "rxjs": "7.8.2",
+    "tslib": "^2.8.1",
+    "tsx": "^4.21.0",
+    "zone.js": "0.16.3"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^10.15.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "6.0.3"
+  }
+}

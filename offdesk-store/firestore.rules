@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'gomezarcasdiego@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'sku', 'category', 'price', 'stock', 'imageUrl', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'sku', 'category', 'price', 'promoPairPrice', 'stock', 'description', 'imageUrl', 'colorway', 'active', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 32 && data.sku.matches('^[A-Za-z0-9_\\-]+$')
+        && data.category in ['gorras', 'camisetas', 'sudaderas', 'accesorios']
+        && data.price is number && data.price > 0 && data.price <= 5000
+        && (!('promoPairPrice' in data) || (data.promoPairPrice is number && data.promoPairPrice >= 0 && data.promoPairPrice <= 10000))
+        && data.stock is number && data.stock >= 0 && data.stock <= 100000
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && (!('colorway' in data) || (data.colorway is string && data.colorway.size() <= 40))
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPublic(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'address', 'city', 'postalCode', 'country', 'pushEnabled', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'address', 'city', 'postalCode', 'country', 'notes', 'pushEnabled', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 30
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 200
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.postalCode is string && data.postalCode.size() >= 3 && data.postalCode.size() <= 20
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.pushEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDrop(data) {
+      return data.keys().hasAll(['title', 'subtitle', 'releaseDateLabel', 'discountLabel', 'category', 'imageUrl', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'subtitle', 'releaseDateLabel', 'discountLabel', 'category', 'imageUrl', 'active', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 240
+        && data.releaseDateLabel is string && data.releaseDateLabel.size() >= 2 && data.releaseDateLabel.size() <= 60
+        && data.discountLabel is string && data.discountLabel.size() >= 2 && data.discountLabel.size() <= 60
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 40
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPushSubscription(data) {
+      return data.keys().hasAll(['userId', 'dropId', 'channel', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'dropId', 'channel', 'createdAt'])
+        && data.userId is string && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.dropId is string && data.dropId.size() >= 1 && data.dropId.size() <= 128 && data.dropId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.channel in ['browser_push', 'in_app']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminMarker(data, userId) {
+      return data.keys().hasAll(['uid', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'grantedAt'])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidLoginEvent(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'eventType', 'provider', 'deviceLabel', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'email', 'eventType', 'provider', 'deviceLabel', 'createdAt'])
+        && data.userId is string && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.eventType in ['registro', 'login']
+        && data.provider == 'google'
+        && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['heroTitle', 'heroSubtitle', 'aboutHeadline', 'contactPhone', 'instagramDirectUrl', 'promoCodeEnabled', 'updatedAt'])
+        && data.keys().hasOnly([
+          'brandTagline',
+          'locationLabel',
+          'heroTitle',
+          'heroSubtitle',
+          'heroPrimaryCta',
+          'heroSecondaryCta',
+          'marqueeText',
+          'winterBannerBadge',
+          'winterBannerTitle',
+          'winterBannerText',
+          'dropsPageTitle',
+          'dropsPageSubtitle',
+          'aboutHeadline',
+          'aboutIntro',
+          'aboutStory',
+          'aboutPhilosophy',
+          'aboutTeam',
+          'aboutImageUrl',
+          'contactPhone',
+          'instagramHandle',
+          'instagramDirectUrl',
+          'tiktokHandle',
+          'promoCodeEnabled',
+          'promoCodeDiscountPct',
+          'capPairPromoPrice',
+          'teePairPromoPrice',
+          'updatedAt'
+        ])
+        && (!('brandTagline' in data) || (data.brandTagline is string && data.brandTagline.size() >= 1 && data.brandTagline.size() <= 120))
+        && (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() >= 1 && data.locationLabel.size() <= 120))
+        && data.heroTitle is string && data.heroTitle.size() >= 2 && data.heroTitle.size() <= 160
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 2 && data.heroSubtitle.size() <= 400
+        && (!('heroPrimaryCta' in data) || (data.heroPrimaryCta is string && data.heroPrimaryCta.size() >= 1 && data.heroPrimaryCta.size() <= 60))
+        && (!('heroSecondaryCta' in data) || (data.heroSecondaryCta is string && data.heroSecondaryCta.size() >= 1 && data.heroSecondaryCta.size() <= 60))
+        && (!('marqueeText' in data) || (data.marqueeText is string && data.marqueeText.size() >= 2 && data.marqueeText.size() <= 400))
+        && (!('winterBannerBadge' in data) || (data.winterBannerBadge is string && data.winterBannerBadge.size() >= 1 && data.winterBannerBadge.size() <= 120))
+        && (!('winterBannerTitle' in data) || (data.winterBannerTitle is string && data.winterBannerTitle.size() >= 2 && data.winterBannerTitle.size() <= 160))
+        && (!('winterBannerText' in data) || (data.winterBannerText is string && data.winterBannerText.size() >= 2 && data.winterBannerText.size() <= 400))
+        && (!('dropsPageTitle' in data) || (data.dropsPageTitle is string && data.dropsPageTitle.size() >= 2 && data.dropsPageTitle.size() <= 140))
+        && (!('dropsPageSubtitle' in data) || (data.dropsPageSubtitle is string && data.dropsPageSubtitle.size() >= 2 && data.dropsPageSubtitle.size() <= 400))
+        && data.aboutHeadline is string && data.aboutHeadline.size() >= 2 && data.aboutHeadline.size() <= 140
+        && (!('aboutIntro' in data) || (data.aboutIntro is string && data.aboutIntro.size() >= 2 && data.aboutIntro.size() <= 400))
+        && (!('aboutStory' in data) || (data.aboutStory is string && data.aboutStory.size() <= 1200))
+        && (!('aboutPhilosophy' in data) || (data.aboutPhilosophy is string && data.aboutPhilosophy.size() <= 600))
+        && (!('aboutTeam' in data) || (data.aboutTeam is string && data.aboutTeam.size() <= 600))
+        && (!('aboutImageUrl' in data) || (data.aboutImageUrl is string && data.aboutImageUrl.size() <= 500))
+        && data.contactPhone is string && data.contactPhone.size() >= 3 && data.contactPhone.size() <= 30
+        && (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() >= 1 && data.instagramHandle.size() <= 60))
+        && data.instagramDirectUrl is string && data.instagramDirectUrl.size() >= 10 && data.instagramDirectUrl.size() <= 300
+        && (!('tiktokHandle' in data) || (data.tiktokHandle is string && data.tiktokHandle.size() >= 1 && data.tiktokHandle.size() <= 60))
+        && data.promoCodeEnabled is bool
+        && (!('promoCodeDiscountPct' in data) || (data.promoCodeDiscountPct is number && data.promoCodeDiscountPct >= 0 && data.promoCodeDiscountPct <= 90))
+        && (!('capPairPromoPrice' in data) || (data.capPairPromoPrice is number && data.capPairPromoPrice >= 0 && data.capPairPromoPrice <= 500))
+        && (!('teePairPromoPrice' in data) || (data.teePairPromoPrice is number && data.teePairPromoPrice >= 0 && data.teePairPromoPrice <= 500))
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isVerifiedUser()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt'])
+            && incoming().stock < existing().stock
+            && incoming().stock >= 0
+          )
+        );
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidUserPublic(incoming(), userId)
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidUserPublic(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/profile {
+        allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+          && isValidUserPrivateProfile(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+          && isValidUserPrivateProfile(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /drops/{dropId} {
+      allow get: if isValidId(dropId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(dropId) && isValidDrop(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(dropId) && isValidDrop(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(dropId);
+    }
+
+    match /pushSubscriptions/{subId} {
+      allow get: if isValidId(subId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(subId) && isValidPushSubscription(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(subId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /loginEvents/{eventId} {
+      allow get: if isValidId(eventId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(eventId) && isValidLoginEvent(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(userId) && isValidAdminMarker(incoming(), userId)
+        && incoming().grantedAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+  }
+}

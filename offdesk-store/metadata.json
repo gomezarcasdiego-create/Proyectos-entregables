@@ -1,0 +1,6 @@
+{
+  "name": "OFFDESK_ Store & Inventory",
+  "description": "Tienda oficial OFFDESK_ (Est. 2025) con promociones automáticas en gorras y camisetas, gestión de inventario en tiempo real y alertas de próximos drops.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

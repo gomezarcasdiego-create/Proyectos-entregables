@@ -1,0 +1,347 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "OFFDESK_ apparel catalog item with real-time inventory and bundle pricing metadata.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Display name of the product"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "description": "Stock keeping unit identifier"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["gorras", "camisetas", "sudaderas", "accesorios"],
+          "description": "Product category used for storefront filtering and bundle promos"
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in EUR"
+        },
+        "promoPairPrice": {
+          "type": "number",
+          "description": "Promotional price when buying 2 units of this category (e.g. 25 for caps, 35 for tees)"
+        },
+        "stock": {
+          "type": "number",
+          "description": "Available inventory units"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Product fabric and fit details"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Path or URL to product photo"
+        },
+        "colorway": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Color variant name"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether product is visible in storefront"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "sku", "category", "price", "stock", "imageUrl", "active", "createdAt", "updatedAt"]
+    },
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Non-PII public account profile for a registered OFFDESK_ user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII document storing personal and shipping details for checkout.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "pushEnabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "phone", "address", "city", "postalCode", "country", "pushEnabled", "updatedAt"]
+    },
+    "Drop": {
+      "title": "Drop",
+      "description": "Upcoming OFFDESK_ clothing drop and exclusive discount release schedule.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "releaseDateLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "discountLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "subtitle", "releaseDateLabel", "discountLabel", "category", "imageUrl", "active", "createdAt", "updatedAt"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "User opt-in subscription for push notifications on exclusive discounts and new drops.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dropId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["browser_push", "in_app"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "dropId", "channel", "createdAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Registry document identifying elevated store administrators.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "LoginEvent": {
+      "title": "LoginEvent",
+      "description": "Audit record of user registrations and sign-in events persisted in the database.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["registro", "login"]
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google"]
+        },
+        "deviceLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "displayName", "email", "eventType", "provider", "deviceLabel", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Editable storefront copy, About section content, social links, and active promo settings.",
+      "type": "object",
+      "properties": {
+        "brandTagline": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locationLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "heroPrimaryCta": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "heroSecondaryCta": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "marqueeText": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "winterBannerBadge": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "winterBannerTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "winterBannerText": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "dropsPageTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "dropsPageSubtitle": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "aboutHeadline": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "aboutIntro": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "aboutStory": { "type": "string", "maxLength": 1200 },
+        "aboutPhilosophy": { "type": "string", "maxLength": 600 },
+        "aboutTeam": { "type": "string", "maxLength": 600 },
+        "aboutImageUrl": { "type": "string", "maxLength": 500 },
+        "contactPhone": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "instagramHandle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "instagramDirectUrl": { "type": "string", "minLength": 10, "maxLength": 300 },
+        "tiktokHandle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "promoCodeEnabled": { "type": "boolean" },
+        "promoCodeDiscountPct": { "type": "number" },
+        "capPairPromoPrice": { "type": "number" },
+        "teePairPromoPrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["heroTitle", "heroSubtitle", "aboutHeadline", "contactPhone", "instagramDirectUrl", "promoCodeEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog with real-time bundle promo prices; admin managed."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Non-PII user account metadata."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Isolated PII document storing personal and shipping address data."
+    },
+    "/drops/{dropId}": {
+      "schema": { "$ref": "#/entities/Drop" },
+      "description": "Upcoming apparel drops and exclusive promo announcements."
+    },
+    "/pushSubscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/PushSubscription" },
+      "description": "User opt-in push alert subscriptions for exclusive discounts."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Store admin RBAC registry."
+    },
+    "/loginEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/LoginEvent" },
+      "description": "User registration and login audit trail; strictly owner or admin readable."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable live storefront copy and promotional settings; admin managed."
+    }
+  }
+}
