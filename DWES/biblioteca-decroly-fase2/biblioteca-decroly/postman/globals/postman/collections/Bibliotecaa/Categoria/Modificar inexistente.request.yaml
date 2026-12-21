@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias/999"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"id\": 99,\r
+
+    \  \"nombre\": \"Novela\",\r
+
+    \  \"descripcion\": \"Prueba de nombre duplicado\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 404\", function () {\r
+
+      \    pm.response.to.have.status(404);\r
+
+      });"
+    language: text/javascript
+order: 9000

@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"id\": 7,\r
+
+    \  \"nombre\": \"\",\r
+
+    \  \"descripcion\": \"Prueba de error\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+order: 7000

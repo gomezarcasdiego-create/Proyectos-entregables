@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/libros?pagina=0&tamano=2&orden=titulo"
+method: GET
+queryParams:
+  pagina: "0"
+  tamano: "2"
+  orden: titulo
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 2000

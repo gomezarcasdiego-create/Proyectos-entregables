@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prestamos"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"libroId\": 3,\r
+
+    \  \"nombreSocio\": \"Pedro Prueba {{$timestamp}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 201\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });
+
+      pm.collectionVariables.set(\"idPrestamoCreado\", String(pm.response.json().id));"
+    language: text/javascript
+order: 1000

@@ -1,0 +1,72 @@
+$kind: collection
+description: ""
+variables:
+  baseUrl: http://localhost:8080
+  baseurl: ""
+  idCategoriaCreada: ""
+  idLibroCreado: ""
+  idPrestamoCreado: ""
+scripts:
+  - type: http:afterResponse
+    code: "const codigosEsperados = {\r
+
+      \  \"Listar Categorias\": 200,\r
+
+      \  \"Buscar Categoria Por Id\": 200,\r
+
+      \  \"Crear Categoria\": 201,\r
+
+      \  \"Modificar Categoria\": 200,\r
+
+      \  \"Eliminar Categoria\": 204,\r
+
+      \  \"Categoria inexistente\": 404,\r
+
+      \  \"Nombre Obligatorio\": 400,\r
+
+      \  \"Nombre duplicado\": 409,\r
+
+      \  \"Modificar inexistente\": 404,\r
+
+      \  \"Eliminar inexistente\": 404,\r
+
+      \  \"Listar libros\": 200,\r
+
+      \  \"Listar libros disponibles\": 200,\r
+
+      \  \"Buscar libro por ID\": 200,\r
+
+      \  \"Buscar libros por Autor\": 200,\r
+
+      \  \"Crear libro\": 201,\r
+
+      \  \"Modificar libro\": 200,\r
+
+      \  \"Eliminar libro\": 204,\r
+
+      \  \"Libro inexistente\": 404,\r
+
+      \  \"Datos invalidos\": 400,\r
+
+      \  \"ISBN duplicado\": 409,\r
+
+      \  \"modifica inexistente\": 404,\r
+
+      \  \"eliminar inexistente\": 404\r
+
+      };\r
+
+      \r
+
+      const esperado = codigosEsperados[pm.info.requestName];\r
+
+      \r
+
+      pm.test(\"Devuelve el código HTTP esperado\", function () {\r
+
+      \  pm.expect(esperado, \"Falta indicar el código esperado para esta petición\").to.not.be.undefined;\r
+
+      \  pm.response.to.have.status(esperado);\r
+
+      });"
+    language: text/javascript

@@ -1,0 +1,975 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Biblioteca Decroly",
+    "description": "API REST para gestionar las categorías, los libros y los préstamos de la Biblioteca Decroly",
+    "contact": {
+      "name": "Proyecto Biblioteca Decroly"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Biblioteca",
+      "description": "Información general de la biblioteca"
+    },
+    {
+      "name": "Categorías",
+      "description": "Operaciones para gestionar las categorías"
+    },
+    {
+      "name": "Libros",
+      "description": "Operaciones para gestionar los libros de la biblioteca"
+    },
+    {
+      "name": "Préstamos",
+      "description": "Operaciones para prestar y devolver libros"
+    }
+  ],
+  "paths": {
+    "/api/prestamos/{id}/devolucion": {
+      "put": {
+        "tags": [
+          "Préstamos"
+        ],
+        "summary": "Devolver un libro",
+        "description": "Registra la devolución con la fecha de hoy",
+        "operationId": "devolver",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Devolución registrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Préstamo no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El préstamo ya estaba devuelto",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/libros/{id}": {
+      "get": {
+        "tags": [
+          "Libros"
+        ],
+        "summary": "Buscar libro por ID",
+        "operationId": "obtener",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Libro encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Libros"
+        ],
+        "summary": "Modificar libro",
+        "operationId": "modificar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibroPeticionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Libro modificado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ISBN repetido o ejemplares por debajo de los préstamos activos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Libros"
+        ],
+        "summary": "Eliminar libro",
+        "operationId": "eliminar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Libro eliminado"
+          },
+          "404": {
+            "description": "Libro no encontrado"
+          },
+          "409": {
+            "description": "El libro tiene préstamos activos"
+          }
+        }
+      }
+    },
+    "/api/categorias/{id}": {
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Buscar categoría por ID",
+        "operationId": "obtener_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoría encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoría no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Modificar categoría",
+        "operationId": "modificar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaPeticionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Categoría modificada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoría no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya existe una categoría con ese nombre",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Eliminar categoría",
+        "operationId": "eliminar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Categoría eliminada"
+          },
+          "404": {
+            "description": "Categoría no encontrada"
+          },
+          "409": {
+            "description": "La categoría tiene libros"
+          }
+        }
+      }
+    },
+    "/api/prestamos": {
+      "get": {
+        "tags": [
+          "Préstamos"
+        ],
+        "summary": "Listar préstamos",
+        "description": "Con activos=true, solo los préstamos que no se han devuelto",
+        "operationId": "listar",
+        "parameters": [
+          {
+            "name": "activos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de préstamos devuelta",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Préstamos"
+        ],
+        "summary": "Prestar un libro",
+        "operationId": "prestar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrestamoPeticionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Préstamo creado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sin ejemplares disponibles o el socio tiene el máximo de préstamos activos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/libros": {
+      "get": {
+        "tags": [
+          "Libros"
+        ],
+        "summary": "Listar libros",
+        "description": "Lista paginada y ordenada. Admite un filtro: texto (título o autor), categoriaId o autor",
+        "operationId": "listar_1",
+        "parameters": [
+          {
+            "name": "texto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "autor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de libros devuelta",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDtoLibroRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Libros"
+        ],
+        "summary": "Crear libro",
+        "operationId": "crear",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibroPeticionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Libro creado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya existe un libro con ese ISBN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibroRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Listar categorías",
+        "description": "Devuelve todas las categorías de la biblioteca",
+        "operationId": "listar_2",
+        "responses": {
+          "200": {
+            "description": "Lista de categorías devuelta",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Crear categoría",
+        "operationId": "crear_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaPeticionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Categoría creada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya existe una categoría con ese nombre",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRespuestaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prestamos/vencidos": {
+      "get": {
+        "tags": [
+          "Préstamos"
+        ],
+        "summary": "Listar préstamos vencidos",
+        "description": "Préstamos sin devolver con la fecha prevista ya pasada",
+        "operationId": "vencidos",
+        "responses": {
+          "200": {
+            "description": "Lista de préstamos vencidos devuelta",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrestamoRespuestaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/libros/disponibles": {
+      "get": {
+        "tags": [
+          "Libros"
+        ],
+        "summary": "Listar libros disponibles",
+        "operationId": "disponibles",
+        "responses": {
+          "200": {
+            "description": "Lista de libros con ejemplares disponibles",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LibroRespuestaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/biblioteca/info": {
+      "get": {
+        "tags": [
+          "Biblioteca"
+        ],
+        "summary": "Consultar información de la biblioteca",
+        "operationId": "info",
+        "responses": {
+          "200": {
+            "description": "Información devuelta correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PrestamoRespuestaDto": {
+        "type": "object",
+        "description": "Préstamo de un libro",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 7
+          },
+          "libroId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "tituloLibro": {
+            "type": "string",
+            "example": "Cien años de soledad"
+          },
+          "nombreSocio": {
+            "type": "string",
+            "example": "Lucía Pérez"
+          },
+          "fechaPrestamo": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-30"
+          },
+          "fechaDevolucionPrevista": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-15"
+          },
+          "fechaDevolucion": {
+            "type": "string",
+            "format": "date",
+            "description": "Es null mientras el préstamo está activo",
+            "example": "null"
+          }
+        }
+      },
+      "LibroPeticionDto": {
+        "type": "object",
+        "description": "Datos de entrada para crear o modificar un libro",
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "description": "ISBN único de exactamente 13 cifras",
+            "example": "9788408172174",
+            "pattern": "\\d{13}"
+          },
+          "titulo": {
+            "type": "string",
+            "description": "Título obligatorio",
+            "example": "El principito",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "autor": {
+            "type": "string",
+            "description": "Autor obligatorio",
+            "example": "Antoine de Saint-Exupéry",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "anioPublicacion": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Año de publicación",
+            "example": 1943
+          },
+          "ejemplares": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Número total de ejemplares; debe ser al menos 1",
+            "example": 5,
+            "minimum": 1
+          },
+          "categoriaId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador de una categoría existente",
+            "example": 1
+          }
+        },
+        "required": [
+          "autor",
+          "categoriaId",
+          "ejemplares",
+          "isbn",
+          "titulo"
+        ]
+      },
+      "LibroRespuestaDto": {
+        "type": "object",
+        "description": "Libro registrado en la biblioteca",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "isbn": {
+            "type": "string",
+            "example": "9788408172174"
+          },
+          "titulo": {
+            "type": "string",
+            "example": "El principito"
+          },
+          "autor": {
+            "type": "string",
+            "example": "Antoine de Saint-Exupéry"
+          },
+          "anioPublicacion": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1943
+          },
+          "ejemplares": {
+            "type": "integer",
+            "format": "int32",
+            "example": 5
+          },
+          "disponibles": {
+            "type": "integer",
+            "format": "int32",
+            "example": 3
+          },
+          "categoriaId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          }
+        }
+      },
+      "CategoriaPeticionDto": {
+        "type": "object",
+        "description": "Datos de entrada para crear o modificar una categoría",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Nombre obligatorio, máximo 50 caracteres y único sin distinguir mayúsculas",
+            "example": "Novela",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción de la categoría",
+            "example": "Libros de ficción y novelas"
+          }
+        },
+        "required": [
+          "nombre"
+        ]
+      },
+      "CategoriaRespuestaDto": {
+        "type": "object",
+        "description": "Categoría de libros de la biblioteca",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Novela"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Libros de ficción y novelas"
+          }
+        }
+      },
+      "PrestamoPeticionDto": {
+        "type": "object",
+        "description": "Datos de entrada para prestar un libro",
+        "properties": {
+          "libroId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador del libro que se presta",
+            "example": 1
+          },
+          "nombreSocio": {
+            "type": "string",
+            "description": "Nombre del socio, máximo 100 caracteres",
+            "example": "Lucía Pérez",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "libroId",
+          "nombreSocio"
+        ]
+      },
+      "PaginaDtoLibroRespuestaDto": {
+        "type": "object",
+        "properties": {
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibroRespuestaDto"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElementos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPaginas": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    }
+  }
+}

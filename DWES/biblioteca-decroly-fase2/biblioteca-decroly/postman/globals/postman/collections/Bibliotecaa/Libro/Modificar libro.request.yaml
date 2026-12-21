@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/libros/2"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"isbn\": \"9788497953793\",\r
+
+    \  \"titulo\": \"La sombra del viento\",\r
+
+    \  \"autor\": \"Alberto Ruiz Zafón\",\r
+
+    \  \"anioPublicacion\": 2001,\r
+
+    \  \"ejemplares\": 3,\r
+
+    \  \"categoriaId\": 2\r
+
+    }"
+order: 8000

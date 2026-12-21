@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/api/categorias
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Aventura {{$timestamp}}\",\r
+
+    \  \"descripcion\": \"Libros de aventuras\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "const categoria = pm.response.json();\r
+
+      pm.collectionVariables.set(\"idCategoriaCreada\", String(categoria.id));"
+    language: text/javascript
+order: 3000

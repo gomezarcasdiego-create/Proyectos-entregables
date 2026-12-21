@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/libros"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"isbn\": \"123\",\r
+
+    \  \"titulo\": \"\",\r
+
+    \  \"autor\": \"\",\r
+
+    \  \"anioPublicacion\": 2020,\r
+
+    \  \"ejemplares\": 0,\r
+
+    \  \"categoriaId\": 999\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+order: 11000

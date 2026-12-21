@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prestamos/vencidos"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 4000

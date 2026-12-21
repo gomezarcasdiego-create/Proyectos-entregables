@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prestamos"
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"nombreSocio\": \"\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+order: 9000

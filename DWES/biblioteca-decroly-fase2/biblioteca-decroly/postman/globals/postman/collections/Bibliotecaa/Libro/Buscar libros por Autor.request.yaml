@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:8080/api/libros?autor=Gabriel%20García%20Márquez
+method: GET
+queryParams:
+  autor: Gabriel%20García%20Márquez
+order: 6000

@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/libros"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"isbn\": \"978{{$timestamp}}\",\r
+
+    \  \"titulo\": \"Magic\",\r
+
+    \  \"autor\": \"J. R. R. Tolkien\",\r
+
+    \  \"anioPublicacion\": 1937,\r
+
+    \  \"ejemplares\": 3,\r
+
+    \  \"categoriaId\": 1\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "const libro = pm.response.json();\r
+
+      pm.collectionVariables.set(\"idLibroCreado\", String(libro.id));"
+    language: text/javascript
+order: 7000

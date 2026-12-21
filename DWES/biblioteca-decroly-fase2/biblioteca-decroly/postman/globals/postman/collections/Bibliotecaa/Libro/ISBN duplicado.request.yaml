@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/libros"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"isbn\": \"9788497953793\",\r
+
+    \  \"titulo\": \"Libro duplicado\",\r
+
+    \  \"autor\": \"Autor de prueba\",\r
+
+    \  \"anioPublicacion\": 2020,\r
+
+    \  \"ejemplares\": 1,\r
+
+    \  \"categoriaId\": 2\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 409\", function () {\r
+
+      \    pm.response.to.have.status(409);\r
+
+      });"
+    language: text/javascript
+order: 12000

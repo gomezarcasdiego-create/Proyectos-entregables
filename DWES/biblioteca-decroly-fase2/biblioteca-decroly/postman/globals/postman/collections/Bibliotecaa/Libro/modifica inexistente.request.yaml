@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/libros/999"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"isbn\": \"9781234567890\",\r
+
+    \  \"titulo\": \"Libro de prueba\",\r
+
+    \  \"autor\": \"Autor de prueba\",\r
+
+    \  \"anioPublicacion\": 2020,\r
+
+    \  \"ejemplares\": 1,\r
+
+    \  \"categoriaId\": 2\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Devuelve 404\", function () {\r
+
+      \    pm.response.to.have.status(404);\r
+
+      });"
+    language: text/javascript
+order: 13000
